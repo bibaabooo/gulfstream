@@ -1,0 +1,33 @@
+# Pad script: from the title's start screen through the legal screens, skips the prologue video (hold A), then the
+# camera turns slowly.  Use:  set GULFSTREAM_PAD_SCRIPT=<this file>   then   run\xlaunch.exe --seconds 400
+#
+# Format (one command per line, '#' starts a comment; times in seconds, decimals allowed):
+#   at <t> <action>                          at t seconds after the start of the process
+#   every <period> from <t0> to <t1> <action> repeated (expanded when the script is read)
+#   after "<text>" [timeout <s> [quit]]      the lines below count their times from the moment <text> appears in
+#                                            the log (looked at 10 times a second); on timeout: go on (or quit)
+# Actions:
+#   press <button> [<button> ...]   release <button> [...]   release all
+#   tap <button> [<seconds>]        (press, release after 0.1 s or <seconds>)     hold <button> <seconds>
+#   stick left|right <x> <y> [for <seconds>]      x, y in -1..1 (up is +y); without 'for' it stays
+#   trigger left|right <value> [for <seconds>]    0..1
+#   log <text>                      a line "pad script: ..." in the log (to mark a measurement)
+#   quit [hard]                     ends the process (ExitProcess, so modules print their counters; hard: at once)
+# Buttons: a b x y lb rb lt rt ls rs menu view dpad_up dpad_down dpad_left dpad_right (or up down left right),
+#          left_up left_down left_left left_right right_up right_down right_left right_right (full deflection)
+# With a script the pad is the script's alone (GULFSTREAM_INPUT_HOST=1 adds the real controllers and keyboard/mouse).
+
+# The start screen and whatever asks to be confirmed after it (legal screens, "press A", the profile, the story's
+# start): A every 2 s for the first 90 s. A short press, so that a screen that appears between two presses is not
+# skipped by a held button.
+every 2 from 6 to 90 tap a 0.15
+# A menu that wants Start instead: once at 45 s (harmless where it is not wanted: it opens and the next A closes it).
+at 45 tap menu 0.15
+
+at 92 release all
+# The prologue is a video that is skipped by holding A for 5 s: hold A for 6 s every 15 s until 230 s (a hold
+# that lands on a menu confirms it, which is what the start sequence does anyway).
+every 15 from 95 to 230 hold a 6
+at 236 log start sequence done (prologue skipped): the camera turns from now on
+# Then the camera turns slowly to the right for ten minutes (a third of full deflection).
+at 240 stick right 0.33 0 for 600

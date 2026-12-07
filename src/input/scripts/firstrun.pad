@@ -1,0 +1,40 @@
+# Pad script for a FRESH (empty) data folder: through the title's first-run pages into the world, then the prologue
+# video is skipped and the camera turns (as ingame.pad). Use:  set GULFSTREAM_PAD_SCRIPT=<this file>
+# Format: the head of start.pad.
+#
+# A new profile shows these pages after the start screen; an A-only script (start.pad, ingame.pad) stops on the
+# legal pages, which is why a fresh data folder "stayed at the copyright screen" (2026-12-01, branch freshsave):
+#   1. start screen ("PLAYER (A)"), then about 16 s of loading
+#   2. UI text size (A), brightness (A), "finish presets?" (A)
+#   3. legal notices: a list (Copyright, photosensitivity warning) and "Weiter". Each entry has to be focused for a
+#      few seconds (a countdown runs) before "Weiter" can be focused; A on an entry only opens it.
+#   4. legal terms: two check boxes (privacy policy, terms of use) and "Bestaetigen", greyed out until both are
+#      ticked; focus starts on the first box; A ticks (and unticks) the focused box. No scrolling is needed.
+#   Then the profile is saved (SettingsProfileSettings, Player) and the world load starts.
+# Times are from the process start and were measured with a warm pipeline cache (start screen accepted at ~12 s,
+# world load at 62.5 s, run5 of xl-scratch\claude-freshsave). A cold cache delays the start screen: shift the times.
+
+every 1.5 from 6 to 37.5 tap a 0.15
+at 44 log firstrun: legal notices: down (entry 2), down (Weiter), a
+at 44 tap down 0.15
+at 50.5 tap down 0.15
+at 52 tap down 0.15
+at 53.5 tap a 0.15
+at 56 log firstrun: legal terms: a (box 1), down, a (box 2), down, a (confirm)
+at 56 tap a 0.15
+at 57.5 tap down 0.15
+at 59 tap a 0.15
+at 60.5 tap down 0.15
+at 62 tap a 0.15
+
+# The world load: the store contexts 1 and 2 come right after the start screen, the third with the world load.
+after "XStoreCreateContext"
+at 0 log firstrun: store context 1
+after "XStoreCreateContext"
+at 0 log firstrun: store context 2
+after "XStoreCreateContext" timeout 120
+at 0 log firstrun: the world load starts
+# The prologue video is skipped by holding A (as ingame.pad), then the camera turns slowly for ten minutes.
+every 15 from 20 to 140 hold a 6
+at 146 log firstrun: start sequence done (prologue skipped): the camera turns from now on
+at 150 stick right 0.33 0 for 600

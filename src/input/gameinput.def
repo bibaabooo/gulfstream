@@ -1,0 +1,3 @@
+LIBRARY gameinput
+EXPORTS
+    GameInputCreate=XlGameInputCreate @1

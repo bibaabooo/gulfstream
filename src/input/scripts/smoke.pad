@@ -1,0 +1,9 @@
+# Pad script for a short check that the title receives the pad (about 40 s): A every 2 s, a stick movement, the
+# camera, a trigger, then quit. Format: start.pad.
+every 2 from 6 to 30 tap a 0.15
+at 10 log smoke: left stick up for 2 s
+at 10 stick left 0 1 for 2
+at 14 stick right 0.5 0 for 4
+at 20 trigger right 1 for 0.5
+at 32 log smoke: done
+at 33 quit

@@ -1,0 +1,15 @@
+# Pad script for measurements: get into the world, stand still, turn the camera slowly for N minutes, quit.
+# Use:  set GULFSTREAM_PAD_SCRIPT=<this file>   then   run\xlaunch.exe --seconds 500
+# The log lines "pad script: measurement starts" and "... ends" mark the part to evaluate.
+# N = 5 minutes: to change it, change the 'for 300' and the times of the last three lines (format: start.pad).
+
+# Into the world: A every 2 s while the title starts and loads (as start.pad).
+every 2 from 6 to 90 tap a 0.15
+at 45 tap menu 0.15
+at 92 release all
+
+# Let the world settle, then: no movement, only the camera, a quarter deflection to the right.
+at 120 log measurement starts: camera turns right at 0.25 for 300 s
+at 120 stick right 0.25 0 for 300
+at 420 log measurement ends
+at 425 quit

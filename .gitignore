@@ -1,0 +1,17 @@
+run/
+build/
+*.obj
+*.pdb
+*.log
+*.exe
+*.dll
+*.lib
+*.exp
+*.ilk
+*.pyc
+__pycache__/
+*.png
+*.dds
+*.csv
+captures/
+dumps/

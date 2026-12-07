@@ -1,0 +1,64 @@
+# gulfstream: keyboard and mouse as the console's pad (read by gameinput.dll at start; GULFSTREAM_INPUT_MAP names another file).
+# The title sees ONE pad; this table, the host's real controllers and (in unattended runs) the pad script feed it.
+# Keys and mouse act only while the game's window has the focus.
+#
+# One binding per line:   <key> = <target> [<target> ...]        (later lines for the same key replace earlier ones)
+#   keys:    A..Z  0..9  F1..F12  Space Enter Escape Tab Backspace CapsLock Insert Delete Home End PageUp PageDown
+#            Shift LShift RShift Ctrl LCtrl RCtrl Alt LAlt RAlt  Up Down Left Right  Numpad0..Numpad9
+#            Mouse1 (left) Mouse2 (right) Mouse3 (middle) Mouse4 Mouse5  WheelUp WheelDown WheelLeft WheelRight
+#   targets: a b x y lb rb lt rt ls rs menu view dpad_up dpad_down dpad_left dpad_right
+#            left_up left_down left_left left_right      (left stick, full deflection)
+#            right_up right_down right_left right_right  (right stick, full deflection)
+#            walk                                        (while held: left stick scaled by walk_scale)
+#            none                                        (unbinds the key)
+# Settings:  <name> = <value>
+
+# Left stick: move.
+W = left_up
+S = left_down
+A = left_left
+D = left_right
+Alt = walk
+
+# Right stick: the camera. The mouse drives it (below); I J K L as keys.
+I = right_up
+K = right_down
+J = right_left
+L = right_right
+
+# Buttons (console layout of a third-person action game: A sprint, X jump, B melee/back, Y enter/exit).
+Shift = a
+Space = x
+R = b
+F = y
+Q = rb
+Tab = lb
+Ctrl = ls
+C = rs
+Mouse1 = rt
+Mouse2 = lt
+Mouse3 = rs
+Escape = menu
+V = view
+Enter = a
+Backspace = b
+Up = dpad_up
+Down = dpad_down
+Left = dpad_left
+Right = dpad_right
+# WheelUp = dpad_up
+# WheelDown = dpad_down
+
+# Mouse -> right stick. Deflection = sensitivity * (counts per second / 1000), smoothed, then at least mouse_min
+# (so that slow movement gets past the title's dead zone), shaped by mouse_exponent, at most 1.
+mouse = right_stick
+mouse_sensitivity = 0.25
+mouse_min = 0.15
+mouse_exponent = 1.0
+mouse_smoothing_ms = 15
+mouse_invert_y = 0
+# 1: keep the cursor inside the game's window while it has the focus (released when the focus goes, as long as the
+# title keeps asking for input; a title that hangs with the focus would keep the cursor in: off while the layer is
+# young). The camera works without it: the mouse's raw counts go on at a screen edge.
+mouse_capture = 0
+walk_scale = 0.4

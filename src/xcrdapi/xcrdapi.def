@@ -1,0 +1,7 @@
+LIBRARY xcrdapi
+EXPORTS
+    DStorageGetFactory
+    XlDStorageTestCounters
+    XlDStorageReport
+    XlDStorageTestCounters2
+    XlDStorageTestCounters3

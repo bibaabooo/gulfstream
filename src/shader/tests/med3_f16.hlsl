@@ -1,0 +1,59 @@
+// target cs_6_2
+// console -enable-16bit-types
+// gpu --raw u0
+// patch-native 220:D7540001:D7570001
+// patch-offline 20c:D754000D:D757000D
+RWStructuredBuffer<uint> output : register(u0);
+
+uint pick(uint k, uint a0, uint a1, uint a2, uint a3, uint a4, uint a5, uint a6, uint a7) {
+    const bool odd = (k & 1u) != 0u;
+    const bool second = (k & 2u) != 0u;
+    return (k & 4u) != 0u ? (second ? (odd ? a7 : a6) : (odd ? a5 : a4))
+                          : (second ? (odd ? a3 : a2) : (odd ? a1 : a0));
+}
+
+[RootSignature("DescriptorTable(UAV(u0))")]
+[numthreads(64, 1, 1)]
+void main(uint3 id : SV_DispatchThreadID) {
+    const uint row = id.x & 7u;
+    const uint perm = (id.x >> 3) & 7u;
+#ifdef XL_HOST
+    // All six permutations of the eight triples. Rows 6 and 7 repeat the first two.
+    const uint expected[64] = {
+#ifdef XL_MED3_MODIFIERS
+        0x3c00, 0x0000, 0x0000, 0x3c00, 0x0000, 0x0000, 0x3c00, 0x0001,
+        0x0000, 0x0000, 0x0001, 0x0000, 0x0000, 0x3c00, 0x0000, 0x0001,
+        0x3800, 0x0000, 0x0001, 0x3c00, 0x0000, 0x0000, 0x3c00, 0x0002,
+        0x3c00, 0x0000, 0x0000, 0x0000, 0x0000, 0x3c00, 0x3c00, 0x0001,
+        0x0000, 0x0000, 0x0001, 0x0000, 0x0000, 0x0000, 0x0000, 0x0002,
+        0x3c00, 0x0000, 0x0000, 0x3c00, 0x0000, 0x0000, 0x3c00, 0x0001,
+        0x3c00, 0x0000, 0x0000, 0x3c00, 0x0000, 0x0000, 0x3c00, 0x0001,
+        0x0000, 0x0000, 0x0001, 0x0000, 0x0000, 0x3c00, 0x0000, 0x0001,
+#else
+        0x3800, 0x0000, 0x8000, 0xbc00, 0x7e55, 0x3c00, 0x3c00, 0x0002,
+        0x3800, 0x0000, 0x8000, 0xbc00, 0xfe88, 0x3c00, 0x3c00, 0x0002,
+        0x3800, 0x0000, 0x8000, 0xbc00, 0x7e55, 0x3c00, 0x3c00, 0x0002,
+        0x3800, 0x0000, 0x8000, 0xbc00, 0x7f16, 0x3c00, 0x3c00, 0x0002,
+        0x3800, 0x8000, 0x8000, 0xbc00, 0xfe88, 0x3c00, 0x3c00, 0x0002,
+        0x3800, 0x8000, 0x8000, 0xbc00, 0x7f16, 0x3c00, 0x3c00, 0x0002,
+        0x3800, 0x0000, 0x8000, 0xbc00, 0x7e55, 0x3c00, 0x3c00, 0x0002,
+        0x3800, 0x0000, 0x8000, 0xbc00, 0xfe88, 0x3c00, 0x3c00, 0x0002,
+#endif
+    };
+    output[id.x] = expected[perm * 8u + row];
+#else
+    const uint a = pick(row, 0x3c00, 0x8000, 0x8001, 0x7e06, 0x7f16, 0x3c00, 0x7c00, 0x0001);
+    const uint b = pick(row, 0xc000, 0x8000, 0x0001, 0xbc00, 0xfe88, 0x4000, 0xfc00, 0x0002);
+#ifdef XL_MED3_MODIFIERS
+    const uint c4 = 0; // Both cooks agree for this row even with different DX10 NaN clamp modes.
+#else
+    const uint c4 = 0x7e55;
+#endif
+    const uint c = pick(row, 0x3800, 0x0000, 0x8000, 0x4000, c4, 0x7c42, 0x3c00, 0x0400);
+    const float16_t fa = asfloat16((uint16_t)(perm == 2 || perm == 3 ? b : perm == 4 || perm == 5 ? c : a));
+    const float16_t fb = asfloat16((uint16_t)(perm == 0 || perm == 5 || perm == 6 ? b : perm == 1 || perm == 3 || perm == 7 ? c : a));
+    const float16_t fc = asfloat16((uint16_t)(perm == 0 || perm == 2 || perm == 6 ? c : perm == 1 || perm == 4 || perm == 7 ? b : a));
+    // The checked cook patch replaces the max3 opcode with med3.
+    output[id.x] = (uint)asuint16(max(max(fa, fb), fc));
+#endif
+}
