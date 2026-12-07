@@ -142,4 +142,5 @@ change, and keep every approximation named, counted and behind a switch.
 
 ## Licence
 
-MIT, see `LICENSE`. Third-party SDKs and tools used to build are under their own licences and are not included.
+MIT, see `LICENSE`. Notices for third-party material (an instruction table generated from Mesa, MIT) are in
+`THIRD_PARTY_NOTICES.md`. Third-party SDKs and tools used to build are under their own licences and are not included.
